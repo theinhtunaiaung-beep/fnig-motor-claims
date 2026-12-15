@@ -1,0 +1,388 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'theinhtunaiaung@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidClaimForm(f) {
+      return f is map &&
+        f.keys().hasAll([
+          'claimRef', 'insuredName', 'vehicleId', 'makeModel', 'year',
+          'licensePlate', 'policyType', 'marketValueMMK', 'preferredGrade',
+          'depreciationPct', 'deductibleMMK', 'includeCommercialTax', 'adjusterNotes'
+        ]) &&
+        f.keys().hasOnly([
+          'claimRef', 'insuredName', 'vehicleId', 'makeModel', 'year',
+          'licensePlate', 'policyType', 'marketValueMMK', 'preferredGrade',
+          'depreciationPct', 'deductibleMMK', 'includeCommercialTax', 'adjusterNotes'
+        ]) &&
+        f.claimRef is string && f.claimRef.size() >= 1 && f.claimRef.size() <= 60 &&
+        f.insuredName is string && f.insuredName.size() <= 120 &&
+        f.vehicleId is string && f.vehicleId.size() <= 80 &&
+        f.makeModel is string && f.makeModel.size() <= 120 &&
+        f.year is string && f.year.size() <= 20 &&
+        f.licensePlate is string && f.licensePlate.size() <= 40 &&
+        f.policyType in ['Comprehensive', 'Third Party', 'Workshop Cash'] &&
+        f.marketValueMMK is number && f.marketValueMMK >= 0 &&
+        f.preferredGrade in ['A', 'B', 'C'] &&
+        f.depreciationPct is number && f.depreciationPct >= 0 && f.depreciationPct <= 100 &&
+        f.deductibleMMK is number && f.deductibleMMK >= 0 &&
+        f.includeCommercialTax is bool &&
+        f.adjusterNotes is string && f.adjusterNotes.size() <= 1500;
+    }
+
+    function isValidLineItemSample(li) {
+      return li is map &&
+        li.keys().hasAll([
+          'id', 'partCode', 'itemNameEn', 'itemNameMy', 'category',
+          'damageDescriptionEn', 'damageDescriptionMy',
+          'recommendedAction', 'recommendedGrade',
+          'quantity', 'partPriceMMK', 'paintMaterialMMK', 'laborPriceMMK', 'photoIndex'
+        ]) &&
+        li.keys().hasOnly([
+          'id', 'partCode', 'itemNameEn', 'itemNameMy', 'category',
+          'damageDescriptionEn', 'damageDescriptionMy',
+          'recommendedAction', 'recommendedGrade',
+          'quantity', 'partPriceMMK', 'paintMaterialMMK', 'laborPriceMMK', 'photoIndex'
+        ]) &&
+        li.id is string && li.id.size() >= 1 && li.id.size() <= 80 &&
+        li.partCode is string && li.partCode.size() <= 40 &&
+        li.itemNameEn is string && li.itemNameEn.size() <= 160 &&
+        li.itemNameMy is string && li.itemNameMy.size() <= 240 &&
+        li.category is string && li.category.size() <= 80 &&
+        li.damageDescriptionEn is string && li.damageDescriptionEn.size() <= 300 &&
+        li.damageDescriptionMy is string && li.damageDescriptionMy.size() <= 450 &&
+        li.recommendedAction in ['Replace', 'Repair & Spray Paint', 'Polish / Blend', 'Inspect / Align'] &&
+        li.recommendedGrade in ['A', 'B', 'C'] &&
+        li.quantity is number && li.quantity >= 1 && li.quantity <= 50 &&
+        li.partPriceMMK is number && li.partPriceMMK >= 0 &&
+        li.paintMaterialMMK is number && li.paintMaterialMMK >= 0 &&
+        li.laborPriceMMK is number && li.laborPriceMMK >= 0 &&
+        li.photoIndex is number && li.photoIndex >= 0 && li.photoIndex <= 8;
+    }
+
+    function isValidDetectedVehicle(dv) {
+      return dv is map &&
+        dv.keys().hasAll(['makeModel', 'color', 'bodyType', 'confidenceNoteEn', 'confidenceNoteMy']) &&
+        dv.keys().hasOnly(['makeModel', 'color', 'bodyType', 'confidenceNoteEn', 'confidenceNoteMy']) &&
+        dv.makeModel is string && dv.makeModel.size() <= 120 &&
+        dv.color is string && dv.color.size() <= 60 &&
+        dv.bodyType is string && dv.bodyType.size() <= 60 &&
+        dv.confidenceNoteEn is string && dv.confidenceNoteEn.size() <= 400 &&
+        dv.confidenceNoteMy is string && dv.confidenceNoteMy.size() <= 600;
+    }
+
+    function isValidAssessment(a) {
+      return a is map &&
+        a.keys().hasAll([
+          'detectedVehicle', 'impactZoneSummaryEn', 'impactZoneSummaryMy',
+          'severityLevel', 'safetyFlagsEn', 'safetyFlagsMy',
+          'lineItems', 'surveyorRemarksEn', 'surveyorRemarksMy'
+        ]) &&
+        a.keys().hasOnly([
+          'detectedVehicle', 'impactZoneSummaryEn', 'impactZoneSummaryMy',
+          'severityLevel', 'safetyFlagsEn', 'safetyFlagsMy',
+          'lineItems', 'surveyorRemarksEn', 'surveyorRemarksMy'
+        ]) &&
+        isValidDetectedVehicle(a.detectedVehicle) &&
+        a.impactZoneSummaryEn is string && a.impactZoneSummaryEn.size() <= 1000 &&
+        a.impactZoneSummaryMy is string && a.impactZoneSummaryMy.size() <= 1500 &&
+        a.severityLevel in ['Minor', 'Moderate', 'Severe', 'Total Loss Risk'] &&
+        a.safetyFlagsEn is list && a.safetyFlagsEn.size() <= 20 &&
+        (a.safetyFlagsEn.size() == 0 || (a.safetyFlagsEn[0] is string && a.safetyFlagsEn[0].size() <= 250)) &&
+        a.safetyFlagsMy is list && a.safetyFlagsMy.size() <= 20 &&
+        (a.safetyFlagsMy.size() == 0 || (a.safetyFlagsMy[0] is string && a.safetyFlagsMy[0].size() <= 350)) &&
+        a.lineItems is list && a.lineItems.size() <= 40 &&
+        (a.lineItems.size() == 0 || isValidLineItemSample(a.lineItems[0])) &&
+        a.surveyorRemarksEn is string && a.surveyorRemarksEn.size() <= 1500 &&
+        a.surveyorRemarksMy is string && a.surveyorRemarksMy.size() <= 2200;
+    }
+
+    function isValidClaim(data) {
+      return data.keys().hasAll([
+          'claimRef', 'staffName', 'createdByUid', 'createdByEmail', 'status',
+          'createdAt', 'updatedAt', 'photosCount', 'makeModel', 'licensePlate',
+          'insuredName', 'policyType', 'preferredGrade', 'severityLevel',
+          'partsSubtotalMMK', 'paintMaterialSubtotalMMK', 'laborSubtotalMMK',
+          'netTotalMMK', 'form', 'assessment'
+        ]) &&
+        data.keys().hasOnly([
+          'claimRef', 'staffName', 'createdByUid', 'createdByEmail', 'status',
+          'createdAt', 'updatedAt', 'photosCount', 'makeModel', 'licensePlate',
+          'insuredName', 'policyType', 'preferredGrade', 'severityLevel',
+          'partsSubtotalMMK', 'paintMaterialSubtotalMMK', 'laborSubtotalMMK',
+          'netTotalMMK', 'form', 'assessment'
+        ]) &&
+        data.claimRef is string && data.claimRef.size() >= 1 && data.claimRef.size() <= 60 &&
+        data.staffName is string && data.staffName.size() >= 1 && data.staffName.size() <= 100 &&
+        isValidId(data.createdByUid) &&
+        data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 160 &&
+        data.status in ['saved', 'reviewed'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        data.photosCount is number && data.photosCount >= 0 && data.photosCount <= 8 &&
+        data.makeModel is string && data.makeModel.size() <= 120 &&
+        data.licensePlate is string && data.licensePlate.size() <= 40 &&
+        data.insuredName is string && data.insuredName.size() <= 120 &&
+        data.policyType in ['Comprehensive', 'Third Party', 'Workshop Cash'] &&
+        data.preferredGrade in ['A', 'B', 'C'] &&
+        data.severityLevel in ['Minor', 'Moderate', 'Severe', 'Total Loss Risk'] &&
+        data.partsSubtotalMMK is number && data.partsSubtotalMMK >= 0 &&
+        data.paintMaterialSubtotalMMK is number && data.paintMaterialSubtotalMMK >= 0 &&
+        data.laborSubtotalMMK is number && data.laborSubtotalMMK >= 0 &&
+        data.netTotalMMK is number && data.netTotalMMK >= 0 &&
+        isValidClaimForm(data.form) &&
+        isValidAssessment(data.assessment);
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'addedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'name', 'addedByUid', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        isValidId(data.addedByUid) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPriceConfig(data) {
+      return data.keys().hasAll([
+          'updatedAt', 'updatedByUid', 'updatedByEmail', 'parts', 'panelRates', 'vehicles'
+        ]) &&
+        data.keys().hasOnly([
+          'updatedAt', 'updatedByUid', 'updatedByEmail', 'parts', 'panelRates', 'vehicles', 'workshops', 'benchmarkReport'
+        ]) &&
+        data.updatedAt is timestamp &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 160 &&
+        data.parts is list && data.parts.size() <= 200 &&
+        (data.parts.size() == 0 || data.parts[0] is map) &&
+        data.panelRates is list && data.panelRates.size() <= 60 &&
+        (data.panelRates.size() == 0 || data.panelRates[0] is map) &&
+        data.vehicles is list && data.vehicles.size() <= 150 &&
+        (data.vehicles.size() == 0 || data.vehicles[0] is map) &&
+        (!('workshops' in data) || (
+          data.workshops is list &&
+          data.workshops.size() <= 50 &&
+          (data.workshops.size() == 0 || data.workshops[0] is map)
+        )) &&
+        (!('benchmarkReport' in data) || data.benchmarkReport == null || data.benchmarkReport is map);
+    }
+
+    function isValidActualEstimateItemSample(li) {
+      return li is map &&
+        li.keys().hasAll([
+          'id', 'itemNameEn', 'itemNameMy', 'panelCode', 'category', 'action',
+          'partPriceMMK', 'bodyLaborMMK', 'paintLaborMMK', 'paintMaterialMMK', 'totalMMK', 'notes'
+        ]) &&
+        li.keys().hasOnly([
+          'id', 'itemNameEn', 'itemNameMy', 'panelCode', 'category', 'action',
+          'partPriceMMK', 'bodyLaborMMK', 'paintLaborMMK', 'paintMaterialMMK', 'totalMMK', 'notes'
+        ]) &&
+        li.id is string && li.id.size() >= 1 && li.id.size() <= 80 &&
+        li.itemNameEn is string && li.itemNameEn.size() <= 160 &&
+        li.itemNameMy is string && li.itemNameMy.size() <= 240 &&
+        li.panelCode is string && li.panelCode.size() <= 40 &&
+        li.category is string && li.category.size() <= 80 &&
+        li.action in ['Replace', 'Repair & Spray Paint', 'Polish / Blend', 'Inspect / Align'] &&
+        li.partPriceMMK is number && li.partPriceMMK >= 0 &&
+        li.bodyLaborMMK is number && li.bodyLaborMMK >= 0 &&
+        li.paintLaborMMK is number && li.paintLaborMMK >= 0 &&
+        li.paintMaterialMMK is number && li.paintMaterialMMK >= 0 &&
+        li.totalMMK is number && li.totalMMK >= 0 &&
+        li.notes is string && li.notes.size() <= 200;
+    }
+
+    function isValidActualEstimate(data) {
+      return data.keys().hasAll([
+          'createdByUid', 'workshopName', 'grade', 'vehicleMakeModel', 'vehicleYear',
+          'quoteDate', 'quoteRef', 'sourceFileName', 'partsSubtotalMMK',
+          'laborSubtotalMMK', 'paintSubtotalMMK', 'totalMMK',
+          'summaryEn', 'summaryMy', 'items', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'createdByUid', 'workshopName', 'grade', 'vehicleMakeModel', 'vehicleYear',
+          'quoteDate', 'quoteRef', 'sourceFileName', 'partsSubtotalMMK',
+          'laborSubtotalMMK', 'paintSubtotalMMK', 'totalMMK',
+          'summaryEn', 'summaryMy', 'items', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.createdByUid) &&
+        data.workshopName is string && data.workshopName.size() >= 1 && data.workshopName.size() <= 120 &&
+        data.grade in ['A', 'B', 'C'] &&
+        data.vehicleMakeModel is string && data.vehicleMakeModel.size() <= 120 &&
+        data.vehicleYear is string && data.vehicleYear.size() <= 20 &&
+        data.quoteDate is string && data.quoteDate.size() <= 40 &&
+        data.quoteRef is string && data.quoteRef.size() <= 60 &&
+        data.sourceFileName is string && data.sourceFileName.size() <= 160 &&
+        data.partsSubtotalMMK is number && data.partsSubtotalMMK >= 0 &&
+        data.laborSubtotalMMK is number && data.laborSubtotalMMK >= 0 &&
+        data.paintSubtotalMMK is number && data.paintSubtotalMMK >= 0 &&
+        data.totalMMK is number && data.totalMMK >= 0 &&
+        data.summaryEn is string && data.summaryEn.size() <= 400 &&
+        data.summaryMy is string && data.summaryMy.size() <= 600 &&
+        data.items is list && data.items.size() <= 80 &&
+        (data.items.size() == 0 || isValidActualEstimateItemSample(data.items[0])) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /claims/{claimId} {
+      allow get: if isVerifiedUser() && isValidId(claimId) && (
+        isAdmin() || existing().createdByUid == request.auth.uid
+      );
+
+      allow list: if isVerifiedUser() && (
+        isAdmin() || resource.data.createdByUid == request.auth.uid
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(claimId) &&
+        isValidClaim(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().status == 'saved' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(claimId) &&
+        isValidClaim(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().createdByUid == request.auth.uid &&
+            existing().status == 'saved' &&
+            incoming().status == 'saved' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'claimRef', 'staffName', 'photosCount', 'makeModel', 'licensePlate',
+              'insuredName', 'policyType', 'preferredGrade', 'severityLevel',
+              'partsSubtotalMMK', 'paintMaterialSubtotalMMK', 'laborSubtotalMMK',
+              'netTotalMMK', 'form', 'assessment', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(claimId) && (
+        isAdmin() || (
+          existing().createdByUid == request.auth.uid &&
+          existing().status == 'saved'
+        )
+      );
+    }
+
+    match /admins/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (
+        isAdmin() || userId == request.auth.uid
+      );
+
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedByUid == existing().addedByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'name']);
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /priceConfigs/{configId} {
+      allow get: if isVerifiedUser() && configId == 'default';
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        configId == 'default' &&
+        isValidPriceConfig(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        configId == 'default' &&
+        isValidPriceConfig(incoming()) &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'updatedAt', 'updatedByUid', 'updatedByEmail', 'parts', 'panelRates', 'vehicles', 'workshops', 'benchmarkReport'
+        ]);
+
+      allow delete: if isAdmin() && configId == 'default';
+    }
+
+    match /actualEstimates/{estimateId} {
+      allow get: if isVerifiedUser() && isValidId(estimateId) && (
+        isAdmin() || existing().createdByUid == request.auth.uid
+      );
+
+      allow list: if isVerifiedUser() && (
+        isAdmin() || resource.data.createdByUid == request.auth.uid
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(estimateId) &&
+        isValidActualEstimate(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(estimateId) &&
+        isValidActualEstimate(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().createdByUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'workshopName', 'grade', 'vehicleMakeModel', 'vehicleYear',
+              'quoteDate', 'quoteRef', 'sourceFileName', 'partsSubtotalMMK',
+              'laborSubtotalMMK', 'paintSubtotalMMK', 'totalMMK',
+              'summaryEn', 'summaryMy', 'items', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(estimateId) && (
+        isAdmin() || existing().createdByUid == request.auth.uid
+      );
+    }
+  }
+}

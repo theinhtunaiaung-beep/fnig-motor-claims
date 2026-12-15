@@ -1,0 +1,6 @@
+{
+  "name": "FNIG Motor Claims AI Studio",
+  "description": "Bilingual Burmese/English motor insurance claims assessment and workshop estimator with multi-grade MMK part & labor rate database.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

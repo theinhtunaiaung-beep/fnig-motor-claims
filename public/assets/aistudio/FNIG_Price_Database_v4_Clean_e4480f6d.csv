@@ -1,0 +1,28 @@
+Part_Name,Category,Grade_A_Part,Grade_A_Labor,Grade_B_Part,Grade_B_Labor,Grade_C_Part,Grade_C_Labor,Notes
+Paint & Body Repair - Per Panel (ဆေးဘော်ဒီ တစ်ကွက်နှုန်း),Paint & Body,0,180000,0,140000,0,100000,Per panel dent repair + oven paint (Sedan baseline)
+Front Bumper Cover (ရှေ့ဘန်ဘာ),Body / Exterior,650000,160000,450000,120000,320000,90000,"Grade A: Genuine/New, Grade B: OEM/Used A, Grade C: Taiwan/Aftermarket"
+Rear Bumper Cover (နောက်ဘန်ဘာ),Body / Exterior,600000,160000,420000,120000,300000,90000,"Grade A: Genuine/New, Grade B: OEM/Used A, Grade C: Aftermarket"
+Front Fender Panel (ရှေ့ပါးခြမ်း),Body / Exterior,480000,170000,320000,130000,220000,95000,Replacement + Oven Paint (1 Panel)
+Rear Quarter Panel (နောက်ပါးခြမ်း),Body / Exterior,750000,220000,500000,160000,350000,120000,Cut/Weld or Panel Repair + Oven Paint
+Front Door Panel (ရှေ့တံခါးချပ်),Body / Exterior,820000,200000,550000,150000,400000,110000,Door Shell + Fitting & Oven Paint
+Rear Door Panel (နောက်တံခါးချပ်),Body / Exterior,780000,200000,520000,150000,380000,110000,Door Shell + Fitting & Oven Paint
+Engine Hood / Bonnet (စက်ဖုံး),Body / Exterior,850000,200000,580000,150000,420000,110000,Replacement + Both-side Oven Paint
+Trunk Lid / Back Door (နောက်ဖုံး),Body / Exterior,800000,190000,540000,145000,390000,105000,Sedan Trunk or Hatchback Back Door + Paint
+Roof Panel Paint Only (အမိုးဆေးမှုတ်ခြင်း),Paint Only,0,240000,0,180000,0,130000,Paint Labor Only (Excludes sunroof glass removal)
+Side Skirt / Rocker Panel (ဘေးစကပ် / ခြေနင်းခုံ),Body / Exterior,350000,120000,220000,90000,150000,70000,1 Side Replacement + Paint
+Headlamp Assembly - LED (ရှေ့မီးကြီး LED),Lighting,1150000,60000,720000,45000,480000,35000,"1 Side; Grade A: Original New, Grade B: OEM/Used A, Grade C: Depo/Aftermarket"
+Headlamp Assembly - Halogen (ရှေ့မီးကြီး ရိုးရိုး),Lighting,550000,50000,380000,40000,260000,30000,"1 Side; Grade A: Original, Grade B: OEM, Grade C: Aftermarket"
+Tail Lamp Assembly (နောက်မီးခွက် - တစ်ခြမ်း),Lighting,550000,45000,360000,35000,240000,25000,"1 Side (LH or RH); EV/SUV LED ~850,000-1,500,000 MMK"
+Rear LED Light Bar / Center Tail Lamp (နောက်မီးတန်းအရှည်),Lighting,1350000,65000,900000,50000,600000,40000,"Full-width EV/SUV LED Rear Light Bar (e.g., BYD / Leapmotor B10)"
+Fog Lamp Assembly (နှင်းခွဲမီးတစ်လုံး),Lighting,180000,30000,120000,25000,75000,20000,Includes cover & bulb fitting
+Front Grille Assembly (ရှေ့ရှဲလ်),Exterior Trim,380000,40000,240000,30000,150000,20000,"Grade A: Genuine, Grade B: OEM, Grade C: Aftermarket"
+Side Mirror Assembly (ဘေးကြည့်မှန် အစုံ),Exterior Trim,450000,40000,300000,30000,190000,20000,1 Side; Auto-fold / Signal / 360 Camera type varies
+Front Windshield Glass (ရှေ့လေကာမှန်),Glass,850000,120000,520000,90000,360000,70000,"Grade A: Genuine Glass, Grade B: OEM Laminated, Grade C: Local/China"
+Rear Windshield Glass (နောက်လေကာမှန်),Glass,700000,110000,450000,85000,320000,65000,Tempered + Defogger + Sealant
+Door Window Glass (တံခါးမှန်တစ်ချပ်),Glass,260000,50000,170000,40000,110000,30000,Front or Rear Door Tempered Glass
+Radiator & AC Condenser (ရေတိုင်ကီနှင့် အဲကွန်းကွန်ဒန်ဆာ),Cooling / Mechanical,780000,140000,520000,110000,360000,85000,Includes Coolant & R134a Gas Refill
+Front Bumper Reinforcement Bar (ရှေ့ဘန်ဘာအတွင်းတန်း),Structural,340000,60000,220000,45000,150000,35000,Steel / Aluminum Impact Beam
+Radiator Core Support (ရေတိုင်ကီဖရိန်ဘောင်),Structural,460000,150000,310000,110000,210000,85000,Front Upper/Lower Core Support Alignment
+Front Lower Control Arm & Ball Joint (အောက်လက်တံ),Suspension / Wheel,320000,65000,210000,50000,140000,40000,1 Side + Wheel Alignment
+Shock Absorber / Strut Assembly (ရှော့ဘားတစ်ချောင်း),Suspension / Wheel,360000,55000,240000,45000,160000,35000,KYB / Tokico OEM or Genuine
+Wheel Rim & Tire - 1 pc (ခွေနှင့် တာယာ ၁ လုံး),Suspension / Wheel,550000,35000,360000,25000,240000,20000,Alloy Rim + Balancing & Alignment
